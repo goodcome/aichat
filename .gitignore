@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+.idea/
+.vscode/
+.claude/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.zip
+.DS_Store
+Thumbs.db

@@ -1,0 +1,156 @@
+/* ===================================================================
+ * dropdown.css — 自定义下拉组件(会话切换 / 模型选择)
+ * =================================================================== */
+
+.dropdown {
+  position: relative;
+}
+
+/* ===== 触发按钮 ===== */
+.dd-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.dd-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.dd-chevron {
+  display: inline-flex;
+  color: var(--text-sub);
+  transition: transform 0.15s;
+  flex-shrink: 0;
+}
+
+.dd-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dropdown.open .dd-chevron {
+  transform: rotate(180deg);
+}
+
+/* ===== 浮层菜单 ===== */
+.dd-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  padding: 4px;
+  z-index: 50;
+}
+
+.drop-up .dd-menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dd-item:hover {
+  background: var(--user-bubble);
+}
+
+.dd-item.active {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.dd-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dd-item-check {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.dd-item-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dd-empty {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--text-sub);
+  text-align: center;
+}
+
+/* ===== 变体:顶栏会话切换 ===== */
+.session-dd {
+  flex: 1;
+  min-width: 0;
+}
+
+.session-dd .dd-trigger {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.session-dd .dd-trigger:hover {
+  border-color: var(--primary);
+}
+
+/* ===== 变体:输入区模型选择 ===== */
+.model-dd {
+  margin-left: auto;
+  max-width: 50%;
+}
+
+.model-dd .dd-trigger {
+  padding: 4px 8px;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.model-dd .dd-trigger:hover {
+  background: var(--user-bubble);
+  color: var(--text);
+}
+
+.model-dd .dd-menu {
+  left: auto;
+  right: 0;
+  min-width: 210px;
+}

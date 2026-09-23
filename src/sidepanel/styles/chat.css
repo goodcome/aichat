@@ -1,0 +1,641 @@
+/* ===================================================================
+ * chat.css — 聊天视图:消息流、Markdown/代码块、输入区
+ * =================================================================== */
+
+.chat-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.empty-tip {
+  margin: auto;
+  text-align: center;
+  color: var(--text-sub);
+  line-height: 2;
+}
+
+.empty-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+
+.empty-title {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.empty-tip .sub {
+  font-size: 12px;
+}
+
+/* ===== 消息行 ===== */
+.msg-row {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* 用户消息:右侧暖灰气泡(Claude 风格) */
+.msg-row.user {
+  align-items: flex-end;
+}
+
+.msg-row.user .bubble {
+  max-width: 88%;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border-bottom-right-radius: 4px;
+  background: var(--user-bubble);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* AI 消息:通栏纯文本,无气泡(Claude 风格) */
+.msg-row.assistant .msg-content {
+  line-height: 1.75;
+  word-break: break-word;
+}
+
+.msg-row.assistant.loading .msg-content::after {
+  content: '▋';
+  color: var(--primary);
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 错误消息 */
+.msg-row.error .msg-content {
+  padding: 9px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* ===== 消息操作(悬停显示复制) ===== */
+.msg-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.msg-row:hover .msg-actions {
+  opacity: 1;
+}
+
+/* 停止/出错等需要常驻显示的操作 */
+.msg-actions.always {
+  opacity: 1;
+}
+
+/* 用户消息的操作按钮靠右,与气泡对齐 */
+.msg-row.user .msg-actions {
+  justify-content: flex-end;
+}
+
+.msg-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.msg-copy-btn:hover {
+  background: var(--user-bubble);
+  color: var(--text);
+}
+
+.msg-copy-btn.continue {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+/* ===== 编辑用户消息 ===== */
+.edit-box {
+  width: 100%;
+}
+
+.edit-box textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.edit-box textarea:focus {
+  outline: none;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.chip-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.chip-btn.primary:hover {
+  background: var(--primary-hover);
+  color: #fff;
+}
+
+/* ===== Markdown 元素(markdown-it 输出的标准标签) ===== */
+.msg-content p {
+  margin: 0 0 8px;
+}
+
+.msg-content p:last-child {
+  margin-bottom: 0;
+}
+
+.msg-content h1,
+.msg-content h2,
+.msg-content h3,
+.msg-content h4,
+.msg-content h5,
+.msg-content h6 {
+  font-size: 14.5px;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+
+.msg-content ul,
+.msg-content ol {
+  margin: 6px 0 10px;
+  padding-left: 22px;
+}
+
+.msg-content li {
+  margin: 3px 0;
+}
+
+.msg-content a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.msg-content a:hover {
+  text-decoration: underline;
+}
+
+.msg-content blockquote {
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--border);
+  color: var(--text-sub);
+}
+
+.msg-content table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.msg-content th,
+.msg-content td {
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+}
+
+.msg-content th {
+  background: var(--code-header);
+}
+
+.msg-content hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+
+/* 行内代码(排除代码块里的 .hljs) */
+.msg-content code:not(.hljs) {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12.5px;
+}
+
+/* ===== 代码块(带语言标签 + 复制按钮,Claude 风格) ===== */
+.code-block {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 12px;
+  background: var(--code-header);
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.code-lang {
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+.code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.code-copy-btn:hover {
+  color: var(--text);
+}
+
+.code-copy-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  overflow-x: auto;
+}
+
+.code-block code {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+/* ===== highlight.js 语法高亮配色(浅色:One Light 风) ===== */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag {
+  color: #a626a4;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition {
+  color: #50a14f;
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-meta {
+  color: #986801;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #a0a1a7;
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-function .hljs-title,
+.hljs-section {
+  color: #4078f2;
+}
+
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-built_in {
+  color: #c18401;
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr,
+.hljs-attribute,
+.hljs-name,
+.hljs-deletion {
+  color: #e45649;
+}
+
+/* 深色:One Dark 风 */
+@media (prefers-color-scheme: dark) {
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-literal,
+  .hljs-doctag {
+    color: #c678dd;
+  }
+
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition {
+    color: #98c379;
+  }
+
+  .hljs-number,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-meta {
+    color: #d19a66;
+  }
+
+  .hljs-comment,
+  .hljs-quote {
+    color: #7f848e;
+  }
+
+  .hljs-title,
+  .hljs-function .hljs-title,
+  .hljs-section {
+    color: #61afef;
+  }
+
+  .hljs-type,
+  .hljs-class .hljs-title,
+  .hljs-built_in {
+    color: #e5c07b;
+  }
+
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-attr,
+  .hljs-attribute,
+  .hljs-name,
+  .hljs-deletion {
+    color: #e06c75;
+  }
+}
+
+/* ===== 底部输入区 ===== */
+.input-area {
+  flex-shrink: 0;
+  padding: 8px 12px 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.quick-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.chip-btn .chip-icon {
+  display: inline-flex;
+}
+
+.chip-btn.stop {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.input-row textarea {
+  flex: 1;
+  resize: none;
+  max-height: 140px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.input-row textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.send-btn:hover {
+  background: var(--primary-hover);
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== AI 填表:工具操作卡片 ===== */
+.tool-calls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.tool-call {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 12.5px;
+}
+
+.tool-call .tool-icon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.tool-call .tool-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.tool-call.fail .tool-summary {
+  color: var(--danger);
+}
+
+.tool-status {
+  flex-shrink: 0;
+}
+
+.tool-status.ok {
+  color: #2da44e;
+}
+
+.tool-status.err {
+  color: var(--danger);
+}
+
+/* ===== 先看后填:填写计划确认卡片 ===== */
+.fill-plan {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12.5px;
+}
+
+.fill-plan.rejected,
+.fill-plan.expired {
+  border-color: var(--border);
+  opacity: 0.75;
+}
+
+.fill-plan .plan-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.fill-plan .plan-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.fill-plan .plan-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.fill-plan .plan-row {
+  display: flex;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.fill-plan .plan-label {
+  flex-shrink: 0;
+  max-width: 40%;
+  color: var(--text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fill-plan .plan-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.fill-plan .plan-note {
+  margin: 7px 0 0;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+
+.fill-plan .plan-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.fill-plan .plan-status-line {
+  margin: 7px 0 0;
+  color: var(--text-sub);
+}
+
+.tool-status.spin {
+  color: var(--text-sub);
+  animation: wq-spin 1s linear infinite;
+}
+
+@keyframes wq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

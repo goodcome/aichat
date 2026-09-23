@@ -1,0 +1,137 @@
+/* ===================================================================
+ * theme.css — 全局主题变量与基础布局(配色参考 Claude 官网)
+ * =================================================================== */
+
+:root {
+  /* 奶油色底 + 赤陶色主色,Claude 风格 */
+  --bg: #faf9f5;
+  --panel: #ffffff;
+  --border: #e8e6dc;
+  --text: #1f1e1d;
+  --text-sub: #87867f;
+  --primary: #c96442;
+  --primary-hover: #b25538;
+  --user-bubble: #f0eee6;
+  --code-bg: #f7f6f2;
+  --code-header: #eeece2;
+  --danger: #b23b3b;
+  --danger-bg: #fbf0ee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262624;
+    --panel: #30302e;
+    --border: #3f3e3a;
+    --text: #eceae4;
+    --text-sub: #a2a09a;
+    --primary: #d97757;
+    --primary-hover: #e08a6c;
+    --user-bubble: #3a3a37;
+    --code-bg: #1e1d1b;
+    --code-header: #191817;
+    --danger: #e5766b;
+    --danger-bg: #3a2422;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ===== 视图容器(聊天页 / 设置页) ===== */
+.view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ===== 顶栏 ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ===== 通用按钮 ===== */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-sub);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  background: var(--user-bubble);
+  color: var(--text);
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.primary-btn {
+  padding: 7px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: var(--primary-hover);
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-sub);
+}

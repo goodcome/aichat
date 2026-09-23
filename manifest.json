@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "问渠 AI",
+  "description": "问渠那得清如许 —— AI 侧边栏:聊天、总结网页、划词解释/翻译、AI 自动填写表单,支持任意 OpenAI 兼容 API",
+  "version": "3.0.0",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "contextMenus",
+    "scripting",
+    "activeTab"
+  ],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "src/background.ts",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "打开问渠"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
