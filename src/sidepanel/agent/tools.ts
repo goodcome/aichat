@@ -195,6 +195,8 @@ export interface ToolExecution {
 export interface UndoTarget {
   tabId: number;
   frameIds: number[];
+  /** 填写轮次标识;缺省(旧版本存下的记录)时撤销不校验轮次 */
+  runId?: string;
 }
 
 /**
@@ -205,6 +207,7 @@ export async function undoFormFill(target: UndoTarget): Promise<number> {
   const results = await chrome.scripting.executeScript({
     target: { tabId: target.tabId, frameIds: target.frameIds },
     func: undoFormActions,
+    args: [target.runId ?? null],
   });
   return results.reduce(
     (n, r) => n + ((r.result as { restored: number } | null)?.restored ?? 0),
@@ -256,7 +259,7 @@ export class ToolRuntime {
   /** 本轮若有可撤销的填写,返回撤销定位;否则 null */
   undoTarget(): UndoTarget | null {
     if (this.tabId === null || !this.mutatedFrames.size) return null;
-    return { tabId: this.tabId, frameIds: [...this.mutatedFrames] };
+    return { tabId: this.tabId, frameIds: [...this.mutatedFrames], runId: this.runId };
   }
 
   private toGlobalRef(frameId: number, localRef: number): number {

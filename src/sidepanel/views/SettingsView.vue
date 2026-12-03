@@ -108,6 +108,14 @@ async function onSave() {
         通义千问:<code>https://dashscope.aliyuncs.com/compatible-mode/v1</code><br />
         Ollama 本地:<code>http://localhost:11434/v1</code>
       </p>
+      <p class="settings-hint">
+        问题反馈 / 联系作者:<a
+          href="mailto:djia18255@gmail.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          >djia18255@gmail.com</a
+        >
+      </p>
     </main>
   </div>
 </template>

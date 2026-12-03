@@ -338,13 +338,17 @@ export function performFormAction(action: FormAction, runId: string): ActionResu
 }
 
 /**
- * 【注入函数】撤销本页最近一轮填表:把 window.__wqUndo 里记录的原值写回控件。
+ * 【注入函数】撤销本页的一轮填表:把 window.__wqUndo 里记录的原值写回控件。
+ * 页面只保留最近一轮的记录:runId 与之不符(该轮记录已被更新的一轮覆盖)时不做任何恢复;
+ * runId 为 null 时不校验轮次。
  * 与填写同样走原生 setter + input/change 事件,保证框架感知;恢复后清空记录。
  */
-export function undoFormActions(): { restored: number; missed: number } {
+export function undoFormActions(runId: string | null): { restored: number; missed: number } {
   const w = window as unknown as {
     __wqUndo?: Record<string, { kind: 'value' | 'checked' | 'text'; v: string | boolean }>;
+    __wqUndoRun?: string;
   };
+  if (runId && w.__wqUndoRun !== runId) return { restored: 0, missed: 0 };
   const store = w.__wqUndo ?? {};
   let restored = 0;
   let missed = 0;

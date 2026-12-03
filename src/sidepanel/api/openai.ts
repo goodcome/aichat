@@ -40,6 +40,8 @@ export type StreamEvent =
 
 /** SSE 数据行的结构(只取用到的字段) */
 interface ChatChunk {
+  /** 流中途出错时,接口以携带 error 的数据帧报告(此时 HTTP 状态仍是 200) */
+  error?: string | { message?: string };
   choices?: {
     delta?: {
       content?: string;
@@ -133,12 +135,22 @@ export async function* streamChat({
         if (calls.length) yield { type: 'tool_calls', calls };
         return;
       }
+      let chunk: ChatChunk | null;
       try {
-        const text = handleChunk(JSON.parse(data) as ChatChunk);
-        if (text) yield { type: 'text', text };
+        chunk = JSON.parse(data) as ChatChunk | null;
       } catch {
-        /* 忽略无法解析的行 */
+        continue; // 忽略无法解析的行
       }
+      if (!chunk) continue;
+      if (chunk.error) {
+        const detail =
+          typeof chunk.error === 'string'
+            ? chunk.error
+            : chunk.error.message || JSON.stringify(chunk.error);
+        throw new Error(`接口返回错误:${detail.slice(0, 300)}`);
+      }
+      const text = handleChunk(chunk);
+      if (text) yield { type: 'text', text };
     }
   }
 

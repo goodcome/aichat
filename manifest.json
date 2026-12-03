@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "问渠 AI",
   "description": "问渠那得清如许 —— AI 侧边栏:聊天、总结网页、划词解释/翻译、AI 自动填写表单,支持任意 OpenAI 兼容 API",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "permissions": [
     "sidePanel",
     "storage",

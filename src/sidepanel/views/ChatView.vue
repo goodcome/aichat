@@ -215,9 +215,10 @@ watch(
           也可以在网页上划词后右键发送给我。先到顶栏「个人档案」录入常用资料,填表更省心。
         </p>
       </div>
+      <!-- key 带会话 id:切换会话时重建组件,避免编辑框等组件内状态落到另一会话的同位置消息上 -->
       <MessageItem
         v-for="(m, i) in messages"
-        :key="i"
+        :key="`${sessions.currentId}:${i}`"
         :message="m"
         :is-last="i === messages.length - 1"
         @regenerate="sessions.regenerateAt(i)"

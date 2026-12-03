@@ -51,7 +51,7 @@ export interface Message {
   /** assistant 消息在 agent 过程中执行的页面操作 */
   toolCalls?: ToolCallRecord[];
   /** 本条回复中 AI 填写内容的撤销定位(填表后可一键恢复原值) */
-  undo?: { tabId: number; frameIds: number[] };
+  undo?: { tabId: number; frameIds: number[]; runId?: string };
   /** 先看后填:待确认/已处理的填写计划 */
   plan?: FillPlan;
 }

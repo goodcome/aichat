@@ -98,10 +98,18 @@ export const useSessionsStore = defineStore('sessions', {
       if (!this.sessions.some((s) => s.id === this.currentId)) {
         this.currentId = this.sessions[0].id;
       }
-      // 上次会话中断时遗留的待确认计划已无法响应,标记为失效
+      // 面板关闭会中断生成,存盘里可能留有生成中的回复和待确认计划,处理方式与手动停止一致:
+      // 空占位移除,有内容的转为已停止(可继续回答),计划标记为失效
       for (const s of this.sessions) {
+        s.messages = s.messages.filter(
+          (m) => !m.loading || m.content || m.toolCalls?.length
+        );
         for (const m of s.messages) {
           if (m.plan?.status === 'pending') m.plan.status = 'expired';
+          if (m.loading) {
+            m.loading = false;
+            m.stopped = true;
+          }
         }
       }
     },
@@ -126,7 +134,8 @@ export const useSessionsStore = defineStore('sessions', {
     remove() {
       const idx = this.sessions.findIndex((s) => s.id === this.currentId);
       if (idx === -1) return;
-      this.sessions.splice(idx, 1);
+      const [removed] = this.sessions.splice(idx, 1);
+      abortControllers.get(removed.id)?.abort();
       if (!this.sessions.length) this.sessions.unshift(newSession());
       this.currentId = this.sessions[0].id;
       this.persist();
@@ -431,7 +440,7 @@ export const useSessionsStore = defineStore('sessions', {
         const restored = await undoFormFill(target);
         msg.content += restored
           ? `\n\n> ↩️ 已撤销本次填写,${restored} 处控件恢复了原值,请到页面上确认。`
-          : '\n\n> ⚠️ 没有可恢复的内容:页面可能已刷新或跳转,填写前的原值记录已丢失。';
+          : '\n\n> ⚠️ 没有可恢复的内容:页面可能已刷新或跳转,或此后又进行过新一轮填写,填写前的原值记录已丢失。';
       } catch {
         msg.content +=
           '\n\n> ⚠️ 撤销失败:页面可能已关闭、刷新或跳转,请手动检查修改。';
